@@ -105,10 +105,6 @@ def obtener_items():
     conexion.close()
     return jsonify(items)
 
-# Iniciar el servidor
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)
-
 # 3. Ruta API para obtener detalles de un solo campeón
 @app.route('/api/campeon/<nombre_campeon>')
 def detalles_campeon(nombre_campeon):
@@ -120,13 +116,13 @@ def detalles_campeon(nombre_campeon):
     camp = cursor.fetchone()
     
     if not camp:
+        conexion.close()
         return jsonify({"error": "Campeón no encontrado"}), 404
         
     id_camp = camp['ID_Campeon']
     
     # Extraemos sus Habilidades
-    # Extraemos sus Habilidades
-    cursor.execute("SELECT Tecla, Nombre_Habilidad, Descripcion FROM HABILIDAD WHERE ID_Campeon = ?", (id_camp,))
+    cursor.execute("SELECT Tecla, Nombre_Habilidad, Descripcion FROM HABILIDAD WHERE ID_Campeon = ? ORDER BY ID_Habilidad", (id_camp,))
     habilidades = [{"tecla": h["Tecla"], "nombre": h["Nombre_Habilidad"], "descripcion": h["Descripcion"]} for h in cursor.fetchall()]
     
     # Extraemos sus Counters (Haciendo un JOIN con la tabla CAMPEON para obtener el nombre del rival)
@@ -138,10 +134,26 @@ def detalles_campeon(nombre_campeon):
     ''', (id_camp,))
     counters = [c["Nombre"] for c in cursor.fetchall()]
 
+    # Extraemos la lista de campeones a los que este campeón "le gana" (es decir, donde aparece como COUNTER)
+    cursor.execute('''
+        SELECT C.Nombre
+        FROM COUNTER CT
+        JOIN CAMPEON C ON CT.ID_Campeon_Base = C.ID_Campeon
+        WHERE CT.ID_Campeon_Counter = ?
+    ''', (id_camp,))
+    le_gana = [c["Nombre"] for c in cursor.fetchall()]
+
     conexion.close()
     
     # Devolvemos todo empaquetado en JSON
     return jsonify({
+        "id": id_camp,
+        "nombre": nombre_campeon,
         "habilidades": habilidades,
-        "counters": counters
+        "counters": counters,
+        "le_gana": le_gana
     })
+
+# Iniciar el servidor
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
