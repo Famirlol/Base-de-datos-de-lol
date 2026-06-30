@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoL Database App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        
+        <aside class="sidebar">
+            <nav class="menu">
+                <button class="menu-btn" onclick="cambiarPestana('historial')">Historial de partidas</button>
+                <button class="menu-btn" onclick="cambiarPestana('campeones')">Campeones</button>
+                <button class="menu-btn" onclick="cambiarPestana('runas')">Runas</button>
+                <button class="menu-btn" onclick="cambiarPestana('builds')">Mejores Builds</button>
+                <button class="menu-btn" onclick="cambiarPestana('items')">Items</button>
+                <button class="menu-btn" onclick="cambiarPestana('summoners')">Summoners</button>
+            </nav>
+        </aside>
+
+        <main class="content-area">
+            
+            <section id="historial" class="tab-content active">
+                <h2>Historial de Partidas</h2>
+                <p>Aquí se cargará la lista de partidas recientes desde tu base de datos...</p>
+            </section>
+
+            <section id="campeones" class="tab-content">
+                <h2>Directorio de Campeones</h2>
+                
+                <div class="champion-grid" id="champion-list">
+                    </div>
+
+                <div id="champion-details" class="hidden">
+                    <button onclick="volverListaCampeones()" class="back-btn">⬅ Volver a la lista</button>
+                    <h3 id="champ-name">Nombre</h3>
+                    
+                    <div class="details-grid">
+                        <div class="detail-box">
+                            <h4>Habilidades</h4>
+                            <ul id="champ-abilities"></ul>
+                        </div>
+                        <div class="detail-box weak-against">
+                            <h4>Counters (Débil contra) ❌</h4>
+                            <ul id="champ-counters"></ul>
+                        </div>
+                        <div class="detail-box strong-against">
+                            <h4>Le gana a (Fuerte contra) ✅</h4>
+                            <ul id="champ-strong"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="runas" class="tab-content">
+                <h2>Árboles de Runas</h2>
+                
+                <div class="runes-grid" id="runes-list">
+                    </div>
+
+                <div id="rune-details" class="hidden">
+                    <button onclick="volverListaRunas()" class="back-btn">⬅ Volver a los Árboles</button>
+                    <h3 id="rune-tree-name">Nombre del Árbol</h3>
+                    
+                    <div class="details-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="detail-box">
+                            <h4>Runas Clave</h4>
+                            <div id="primary-runes-list" class="runes-detail-grid"></div>
+                        </div>
+
+                        <div class="detail-box">
+                            <h4>Runas Secundarias</h4>
+                            <div id="secondary-runes-list" class="runes-detail-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="builds" class="tab-content">
+                <h2>Mejores Builds</h2>
+                <p>Sección en construcción...</p>
+            </section>
+
+            <section id="items" class="tab-content">
+                <h2>Armería de Objetos</h2>
+                <div id="items-list">
+                    </div>
+            </section>
+
+            <section id="summoners" class="tab-content">
+                <h2>Invocadores</h2>
+                <p>Sección en construcción...</p>
+            </section>
+
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
