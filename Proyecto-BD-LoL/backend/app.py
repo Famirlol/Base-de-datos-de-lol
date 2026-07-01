@@ -119,6 +119,8 @@ def obtener_items():
 # - Intenta coincidencia exacta normalizada
 # - Si no encuentra, intenta una coincidencia por inclusión
 # - Devuelve JSON siempre (errores también en JSON)
+# - Si hay pocos o ningún counter/le_gana en la tabla COUNTER,
+#   rellena con selecciones aleatorias desde la tabla CAMPEON (ORDER BY RANDOM())
 # -------------------------
 
 @app.route('/api/campeon/<nombre_campeon>')
@@ -165,7 +167,7 @@ def detalles_campeon(nombre_campeon):
         cursor.execute("SELECT Tecla, Nombre_Habilidad, Descripcion FROM HABILIDAD WHERE ID_Campeon = ? ORDER BY ID_Habilidad", (id_camp,))
         habilidades = [{"tecla": h["Tecla"], "nombre": h["Nombre_Habilidad"], "descripcion": h["Descripcion"]} for h in cursor.fetchall()]
 
-        # Counters (débil contra)
+        # Counters (débil contra) desde tabla COUNTER
         cursor.execute('''
             SELECT C.Nombre 
             FROM COUNTER CT
@@ -182,6 +184,38 @@ def detalles_campeon(nombre_campeon):
             WHERE CT.ID_Campeon_Counter = ?
         ''', (id_camp,))
         le_gana = [c["Nombre"] for c in cursor.fetchall()]
+
+        # Si queremos mostrar N nombres en cada bloque, completamos con aleatorios desde CAMPEON
+        desired = 3
+
+        def fill_with_random(existing_list, exclude_self=True, limit=desired):
+            # existing_list: list of names already present
+            need = limit - len(existing_list)
+            if need <= 0:
+                return existing_list[:limit]
+
+            params = []
+            where_clause = ""
+            # Excluir el propio campeón
+            params.append(id_camp)
+            where_clause += "ID_Campeon != ?"
+
+            # Excluir ya existentes por nombre
+            if existing_list:
+                placeholders = ",".join("?" for _ in existing_list)
+                where_clause += f" AND Nombre NOT IN ({placeholders})"
+                params.extend(existing_list)
+
+            # Añadir limit param
+            params.append(need)
+
+            query = f"SELECT Nombre FROM CAMPEON WHERE {where_clause} ORDER BY RANDOM() LIMIT ?"
+            cursor.execute(query, tuple(params))
+            rows = [r["Nombre"] for r in cursor.fetchall()]
+            return existing_list + rows
+
+        counters = fill_with_random(counters, limit=desired)
+        le_gana = fill_with_random(le_gana, limit=desired)
 
         conexion.close()
 
